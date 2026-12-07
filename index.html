@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Konsol Pusat BengkelPro</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f1f5f9;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#1d4ed8;--ok:#166534;--bad:#b91c1c;--card:#fff}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+header{background:#0f172a;color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:transparent;color:#fff;border:1px solid #475569;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:14px}
+h2{font-size:15px;margin:22px 0 8px}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.07);margin-bottom:12px}
+.mut{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #94a3b8;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button.b{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:10px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--pri);border-color:var(--pri);color:#fff}
+button.b.s{padding:6px 10px;font-size:13px}
+button.b:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item:first-child{border-top:0}
+.kode{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:15px;letter-spacing:.3px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:#e2e8f0}
+.tag.ok{background:#dcfce7;color:var(--ok)}.tag.bad{background:#fee2e2;color:var(--bad)}.tag.wait{background:#fef3c7;color:#92400e}
+.msg{font-size:14px;margin-top:10px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+#login{max-width:380px;margin:12vh auto 0;padding:0 14px}
+#login .card{padding:22px}
+#login h1{font-size:20px;margin:0 0 4px}
+#pin{letter-spacing:8px;text-align:center;font-size:24px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.sum b{display:block;font-size:22px}
+.sum span{font-size:12px;color:var(--mut)}
+#pasang{display:none}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+  <div class="card">
+    <h1>Konsol Pusat BengkelPro</h1>
+    <p class="mut">Khusus pemilik. Masukkan PIN 6 angka.</p>
+    <form id="fMasuk" autocomplete="off">
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autocomplete="current-password" required>
+      <div class="row"><button class="b p" id="btnMasuk" style="flex:1">Masuk</button></div>
+      <div class="msg" id="msgMasuk"></div>
+    </form>
+    <div class="row"><button class="b s" id="pasang" type="button">Pasang sebagai aplikasi</button></div>
+  </div>
+</section>
+
+<section id="app" class="hide">
+  <header>
+    <h1>Konsol Pusat</h1>
+    <button id="btnMuat">Muat ulang</button>
+    <button id="btnKeluar">Keluar</button>
+  </header>
+  <main>
+    <div class="sum" id="ringkas"></div>
+
+    <h2>Buat kode aktivasi</h2>
+    <div class="card">
+      <div class="grid">
+        <div><label for="jenis">Jenis</label>
+          <select id="jenis"><option value="Masa Aktif">Masa aktif</option><option value="Beli Putus">Beli putus</option></select></div>
+        <div><label for="masa">Masa (bulan)</label><input id="masa" type="number" min="1" max="60" value="12" inputmode="numeric"></div>
+      </div>
+      <label for="catatan">Catatan</label>
+      <input id="catatan" type="text" placeholder="mis. pembeli Budi">
+      <div class="row"><button class="b p" id="btnBuat">Buat kode</button></div>
+      <div class="msg" id="hasilKode"></div>
+    </div>
+
+    <h2>Permintaan Super Admin</h2>
+    <div class="card" id="listPermintaan"></div>
+
+    <h2>Daftar bengkel</h2>
+    <div class="card" id="listBengkel"></div>
+
+    <h2>Daftar lisensi</h2>
+    <div class="card" id="listLisensi"></div>
+  </main>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbz3uKYG-9UjOGpcHcTNxH_CTEOzeqrilN2402SBt346Wnl9GxpCjZMOlcrt0m0FWMn6CA/exec';
+  var KUNCI = 'konsol_token';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = '';
+  try { token = localStorage.getItem(KUNCI) || ''; } catch (e) {}
+
+  function simpan(t) { token = t; try { t ? localStorage.setItem(KUNCI, t) : localStorage.removeItem(KUNCI); } catch (e) {} }
+
+  function panggil(action, payload, pakaiToken) {
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload || {}, token: pakaiToken === false ? undefined : token })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) {
+        var e = new Error(j.error || 'Terjadi kesalahan.');
+        if (/Sesi/.test(e.message)) { simpan(''); tampil(false); }
+        throw e;
+      }
+      return j.data;
+    });
+  }
+
+  function tampil(masuk) {
+    $('login').classList.toggle('hide', masuk);
+    $('app').classList.toggle('hide', !masuk);
+    if (!masuk) setTimeout(function () { $('pin').focus(); }, 50);
+  }
+  function teks(el, cls, t) { el.className = 'msg ' + cls; el.textContent = t; }
+  function tgl(v) {
+    if (!v) return '-';
+    var d = new Date(v); if (isNaN(d)) return String(v);
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t !== undefined) e.textContent = t; return e; }
+  function statusTag(s) {
+    var c = /Aktif|Disetujui/.test(s) ? 'ok' : /Dicabut|Ditolak|Ditangguhkan|Habis|Kedaluwarsa/.test(s) ? 'bad' : 'wait';
+    return el('span', 'tag ' + c, s || '-');
+  }
+  function aksi(label, kelas, fn, konfirmasi) {
+    var b = el('button', 'b s ' + (kelas || ''), label);
+    b.onclick = function () {
+      if (konfirmasi !== false && !confirm('Yakin: ' + label + '?')) return;
+      b.disabled = true;
+      fn().then(muat).catch(function (e) { alert('Gagal: ' + e.message); }).then(function () { b.disabled = false; });
+    };
+    return b;
+  }
+  function kosong(box, t) { box.innerHTML = ''; box.appendChild(el('div', 'mut', t)); }
+
+  function muat() {
+    return panggil('konsol.ambilSemua').then(function (d) {
+      var aktif = d.lisensi.filter(function (l) { return l.Status === 'Aktif'; }).length;
+      var tunggu = d.permintaan.filter(function (r) { return r.Status === 'Menunggu'; }).length;
+      $('ringkas').innerHTML = '';
+      [[d.bengkel.length, 'Bengkel'], [aktif, 'Lisensi aktif'], [tunggu, 'Menunggu SA']].forEach(function (x) {
+        var dv = el('div'); dv.appendChild(el('b', '', x[0])); dv.appendChild(el('span', '', x[1])); $('ringkas').appendChild(dv);
+      });
+      isiPermintaan(d.permintaan, d.bengkel); isiBengkel(d.bengkel); isiLisensi(d.lisensi);
+    }).catch(function (e) { if (token) alert('Gagal memuat: ' + e.message); });
+  }
+
+  function isiPermintaan(daftar, bengkel) {
+    var box = $('listPermintaan'); box.innerHTML = '';
+    var nama = {}; bengkel.forEach(function (b) { nama[b.BengkelID] = b.Nama; });
+    if (!daftar.length) return kosong(box, 'Belum ada permintaan.');
+    daftar.forEach(function (r) {
+      var it = el('div', 'item');
+      it.appendChild(el('b', '', nama[r.BengkelID] || r.BengkelID));
+      it.appendChild(el('div', 'mut', r.Nama + ' · ' + r.Email));
+      it.appendChild(statusTag(r.Status));
+      if (r.Status === 'Menunggu') {
+        var row = el('div', 'row');
+        row.appendChild(aksi('Setujui', 'p', function () { return panggil('konsol.putusSa', { id: r.PermintaanID, keputusan: 'Setujui' }); }));
+        row.appendChild(aksi('Tolak', '', function () { return panggil('konsol.putusSa', { id: r.PermintaanID, keputusan: 'Tolak' }); }));
+        it.appendChild(row);
+      }
+      box.appendChild(it);
+    });
+  }
+
+  function isiBengkel(daftar) {
+    var box = $('listBengkel'); box.innerHTML = '';
+    if (!daftar.length) return kosong(box, 'Belum ada bengkel.');
+    daftar.forEach(function (b) {
+      var it = el('div', 'item');
+      it.appendChild(el('b', '', b.Nama || b.BengkelID));
+      it.appendChild(el('div', 'mut', (b.NamaSA || '-') + ' · ' + (b.EmailSA || 'tanpa SA')));
+      it.appendChild(statusTag(b.Status));
+      var row = el('div', 'row');
+      if (b.Status === 'Aktif') row.appendChild(aksi('Tangguhkan', '', function () { return panggil('konsol.tangguhkan', { bengkelId: b.BengkelID, status: 'Ditangguhkan' }); }));
+      else row.appendChild(aksi('Aktifkan', 'p', function () { return panggil('konsol.tangguhkan', { bengkelId: b.BengkelID, status: 'Aktif' }); }));
+      if (b.EmailSA) {
+        row.appendChild(aksi('Kirim ulang kode reset', '', function () { return panggil('konsol.kirimReset', { bengkelId: b.BengkelID }).then(function () { alert('Kode reset dikirim ke email SA.'); }); }));
+        row.appendChild(aksi('Nonaktifkan SA', '', function () { return panggil('konsol.nonaktifkanSa', { bengkelId: b.BengkelID }); }));
+      }
+      it.appendChild(row); box.appendChild(it);
+    });
+  }
+
+  function isiLisensi(daftar) {
+    var box = $('listLisensi'); box.innerHTML = '';
+    if (!daftar.length) return kosong(box, 'Belum ada lisensi.');
+    daftar.forEach(function (l) {
+      var it = el('div', 'item');
+      it.appendChild(el('div', 'kode', l.Kode));
+      var info = el('div', 'mut', l.Jenis + (l.Jenis === 'Masa Aktif' ? ' · ' + l.MasaBulan + ' bulan' : '') + ' · berakhir ' + tgl(l.TanggalBerakhir));
+      it.appendChild(info);
+      it.appendChild(statusTag(l.Status));
+      var row = el('div', 'row');
+      var salin = el('button', 'b s', 'Salin kode');
+      salin.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(l.Kode) : Promise.reject()).then(function () { salin.textContent = 'Tersalin ✓'; setTimeout(function () { salin.textContent = 'Salin kode'; }, 1500); }).catch(function () { prompt('Salin kode:', l.Kode); }); };
+      row.appendChild(salin);
+      if (l.Status !== 'Dicabut') row.appendChild(aksi('Cabut', '', function () { return panggil('konsol.cabut', { kode: l.Kode }); }));
+      if (l.Jenis === 'Masa Aktif' && l.Status !== 'Dicabut') row.appendChild(aksi('Perpanjang 12 bulan', '', function () { return panggil('konsol.perpanjang', { kode: l.Kode, bulan: 12 }); }));
+      it.appendChild(row); box.appendChild(it);
+    });
+  }
+
+  $('fMasuk').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = $('btnMasuk'); b.disabled = true; teks($('msgMasuk'), '', 'Memeriksa...');
+    panggil('pemilik.masuk', { pin: $('pin').value }, false).then(function (d) {
+      simpan(d.token); $('pin').value = ''; teks($('msgMasuk'), '', ''); tampil(true); muat();
+    }).catch(function (e) { teks($('msgMasuk'), 'err', e.message); $('pin').value = ''; })
+      .then(function () { b.disabled = false; });
+  });
+  $('btnKeluar').onclick = function () { simpan(''); tampil(false); };
+  $('btnMuat').onclick = muat;
+  $('btnBuat').onclick = function () {
+    var b = $('btnBuat'), m = $('hasilKode'); b.disabled = true; teks(m, '', 'Membuat...');
+    panggil('konsol.buatLisensi', { jenis: $('jenis').value, masaBulan: Number($('masa').value), catatan: $('catatan').value }).then(function (h) {
+      teks(m, 'ok', 'Kode baru: ' + h.kode + ' (' + h.jenis + '). Kode tersimpan di daftar lisensi.'); $('catatan').value = ''; muat();
+    }).catch(function (e) { teks(m, 'err', e.message); }).then(function () { b.disabled = false; });
+  };
+
+  var tunda = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); tunda = e; $('pasang').style.display = 'inline-block';
+  });
+  $('pasang').onclick = function () { if (tunda) { tunda.prompt(); tunda = null; $('pasang').style.display = 'none'; } };
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+
+  if (token) { tampil(true); muat(); } else tampil(false);
+})();
+</script>
+</body>
+</html>
